@@ -133,32 +133,19 @@ authority for the published numbers.
 
 ## Regenerating this table
 
-The script below runs from the repository root on the study notes files, which are not
-released because each move quotes the commentary.
+`outputs/evaluation/move_labels.csv` lists every move of the study, control and matn-only
+arms (arm, bāb, move number, operation, evidence-span ID; one empty row for a note without
+moves) and no source text. From the repository root,
 
 ```bash
-python - <<'PY'
-import json, os
-SPEC = {'nawawi': 65, 'cayni': 60, 'mazandarani': 60}
-ARMS = {'study':   'outputs/method_files_matched/matched_qwen3_20260917/{a}/{a}_notes.jsonl',
-        'control': 'outputs/method_files_control/control_qwen3_20260919/{a}/{a}_control_notes.jsonl',
-        'matnonly':'outputs/method_files_matnonly/matnonly_qwen3_20260920/{a}/{a}_matnonly_notes.jsonl'}
-for a, n_req in SPEC.items():
-    base = None
-    for label, tpl in ARMS.items():
-        p = tpl.format(a=a)
-        notes = [json.loads(l) for l in open(p, encoding='utf-8') if l.strip()]
-        moves = sum(len(d.get('moves') or []) for d in notes)
-        nomove = sum(1 for d in notes if not (d.get('moves') or []))
-        y = moves / n_req
-        if label == 'study':
-            base = y
-        print(f'{a:12} {label:9} notes {len(notes):3} no_move {nomove:3} '
-              f'moves {moves:4} yield {y:.4f} ratio {y/base:.4f}')
-PY
+python scripts/score_release_tables.py
 ```
 
-It reproduces the table above exactly.
+reproduces the table above exactly, as well as the operation profiles in the paper (tab:ops).
+The same script recomputes the blind human check (agreement, Cohen's κ and Gwet's AC1 with
+their bootstrap intervals, family counts, confusion matrices) from
+`outputs/evaluation/human_check_labels.csv`, which holds the model's and the reader's families
+for the 120 reviewed moves.
 
 ## Caveats
 

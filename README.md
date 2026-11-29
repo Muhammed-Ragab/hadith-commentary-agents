@@ -44,7 +44,7 @@ python scripts/run_inquiry.py --help
 python scripts/run_question_set.py --help
 ```
 
-slurm/study_matched.sbatch runs the naive, segmentation and study phases. run_control.py supports the shuffled control and `--matn-only`; score_control.py reads the control manifest to recover the pairing. run_inquiry.py runs the Query-Agent. Running the pipeline needs the source corpora, model access and substantial compute. Hosted model aliases can change.
+slurm/study_matched.sbatch runs the naive, segmentation and study phases. run_control.py supports the shuffled control and `--matn-only`; score_control.py reads the control manifest to recover the pairing. run_inquiry.py runs the Query-Agent. `python scripts/score_release_tables.py` recomputes the RQ1 yields, the operation profiles and the human check from the released label files in `outputs/evaluation/`, without the corpora. Running the pipeline needs the source corpora, model access and substantial compute. Hosted model aliases can change.
 
 ## Seeds, prompts and manifests
 

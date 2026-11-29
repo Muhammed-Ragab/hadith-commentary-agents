@@ -32,3 +32,5 @@ outputs/runs/*/*
 !outputs/evaluation/
 outputs/evaluation/*
 !outputs/evaluation/*_score.json
+!outputs/evaluation/move_labels.csv
+!outputs/evaluation/human_check_labels.csv
