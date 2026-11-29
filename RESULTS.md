@@ -2,14 +2,14 @@
 
 Status: **final**. Written 2026-09-21, after all four arms were scored and committed.
 
-This file is the citable record of the numbers. It is deliberately not `handoff.md`,
-which is untracked (`.gitignore:83`), local to one machine's Drive folder, and rewritten
-every working session. `docs/` is ignored too (`.gitignore:65`), which is why this file
-lives here. Change it only if a number changes.
+This file is the record of the numbers reported in the paper, with the checks behind them
+and the known limits. Dates give the order in which fixes and runs happened.
 
-Every number below is recomputed from the committed notes files on the **true sample
-denominators**. The JSON in `outputs/evaluation/` reports some of them on short
-denominators — see "Known defect in the stored JSON".
+Every number below is recomputed from the study notes files on the **true sample
+denominators**. The notes, session files and comparison outputs contain commentary text and
+are not released; the run manifests and scores are in `outputs/`. The JSON in
+`outputs/evaluation/` reports some yields on short denominators — see "Known defect in the
+stored JSON".
 
 ## Provenance
 
@@ -21,7 +21,7 @@ denominators — see "Known defect in the stored JSON".
 | matn-only run | `matnonly_qwen3_20260920` |
 | sample specs | nawawi `14:5:20260914` (65 bābs / 14 kitābs), cayni `12:5:20260914` (60 / 12), mazandarani `5:12:20260914` (60 / 5) |
 | metric | grounded moves per **requested** bāb; `no_move` and declared failures stay in the denominator |
-| pre-registered rule | `control_yield ≥ 0.80 × real_yield` → Claim 1 **withdrawn**, not softened |
+| rule fixed before scoring | `control_yield ≥ 0.80 × real_yield` → Claim 1 **withdrawn**, not softened |
 
 The per-arm specs differ, so a single spec for all three would compare different bābs.
 
@@ -43,35 +43,36 @@ Denominators are 65 / 60 / 60 — the requested sample, not the number of notes 
 
 `real_grounding` and `control_grounding` are **1.0 in every run**.
 
-### Claim 1 — the pre-registered test
+### Claim 1 — the test fixed before scoring
 
 **Not withdrawn.** Worst arm is mazandarani at **0.538**, a third below the 0.80 bar.
 Mismatched sharh costs the pipeline half to two-thirds of its yield, which is what a real
 matn/sharh dependency predicts. `claim1_withdrawn: false` on all three arms, from the
-rule as registered, unmodified.
+rule as fixed, unmodified.
 
-### The matn-only arm — exploratory, NOT pre-registered
+### The matn-only arm — exploratory, added after the control
 
 Added 2026-09-20, **after** the control numbers were seen. It does not feed the 0.80
 rule; that rule is spent and its verdict stands from the control. `claim1_withdrawn` in
-the matn-only JSON carries no pre-registration weight. Report as additional analysis,
-never as a second falsifier.
+the matn-only JSON has no force. It is additional analysis, not a second falsifier.
 
 **Result: 0.06–0.17 of study yield.** Strip the sharh and the pipeline nearly stops
 producing. The `no_move` rate rises to **58–81%** — with only the matn in front of it,
 the model mostly declines to claim an interpretive operation at all.
 
-Two things to say explicitly when reporting this:
+Two points about this arm:
 
 - **Matn-only scores below the wrong-sharh control, and that is the right direction.** A
   mismatched commentary is still commentary: it has interpretive moves to quote, just the
   wrong ones. A bare matn has almost none. A reviewer expecting no-text ≈ wrong-text will
   otherwise read the gap as an inconsistency.
-- **The commentator's name is never given during reading.** `{commentator}` appears in
-  exactly one prompt, `_CONSOLIDATE_GLOBAL` (`hermeneutics/nodes.py:920`); the reading
-  prompt says only "a classical hadith commentator". A priors channel would have required
-  the model to *recognise* al-Nawawī's text, not merely be told whose it was — and it
-  produced almost nothing when handed the matn alone.
+- **The prompts name the commentator only when the method file is written.** `{commentator}`
+  appears in exactly one prompt template, `_CONSOLIDATE_GLOBAL` (`hermeneutics/prompts.py`,
+  rendered in `hermeneutics/nodes.py`); the reading prompt says only "a classical hadith
+  commentator". During reading the model does see the commentator's short Latin key inside
+  the evidence-span IDs (e.g. `nawawi/12:c000:s000`, built in `build_evidence_catalog`). The
+  matn-only arm had the same IDs and produced almost nothing, so the key did not let the
+  model supply moves from what it knows about the commentator.
 
 ### Why grounding rate is not the metric
 
@@ -80,12 +81,14 @@ Two things to say explicitly when reporting this:
 it, so an ungrounded move cannot be written in either regime. Grounding rate cannot vary
 and therefore cannot falsify anything.
 
-Yield replaced it as the primary metric on **2026-09-14**, threshold unchanged at 0.80.
-**This substitution must be disclosed** in any writeup.
+Yield replaced it as the primary metric on **2026-09-14**, before the control was run, with
+the threshold unchanged at 0.80. The paper reports this change.
 
 ## Bāb accounting
 
 Notes + declared failures + inherited segmentation failures = requested, exactly:
+
+Matn-only arm:
 
 | arm | requested | notes | declared failures | segmentation failures |
 |---|---:|---:|---:|---:|
@@ -93,7 +96,7 @@ Notes + declared failures + inherited segmentation failures = requested, exactly
 | cayni | 60 | 59 | 0 | 1 |
 | mazandarani | 60 | 60 | 0 | 0 |
 
-(matn-only arm). The segmentation failures are **inherited from the matched study** —
+The segmentation failures are **inherited from the matched study** —
 `--segmentation-dir` points at `matched_qwen3_20260917`, which failed 4 nawawi and 1 cayni
 bāb. The same bābs are excluded from both arms, so the comparison stays symmetric. A short
 notes count is therefore not evidence of a crash.
@@ -125,13 +128,15 @@ matn-only arms.
 No verdict changes: where both arms share a denominator it cancels out of the ratio, and
 where it does not, the shift is in the third decimal. The mazandarani arm is unaffected.
 
-The fix belongs in the accounting pass (naive skips; `validate_matched` coverage). Until
-it lands, this file is the authority for any published number.
+The stored files are left as written, so that they match the runs. This file is the
+authority for the published numbers.
 
 ## Regenerating this table
 
+The script below runs from the repository root on the study notes files, which are not
+released because each move quotes the commentary.
+
 ```bash
-cd poc
 python - <<'PY'
 import json, os
 SPEC = {'nawawi': 65, 'cayni': 60, 'mazandarani': 60}
@@ -153,35 +158,36 @@ for a, n_req in SPEC.items():
 PY
 ```
 
-Any run of this must reproduce the table above exactly. If it does not, something in the
-notes files changed and the discrepancy needs explaining before anything is published.
+It reproduces the table above exactly.
 
-## Caveats to carry into the writeup
+## Caveats
 
 - A **no-text arm in the strict sense is untestable** without disabling grounding:
   withholding the sharh outright scores 0.0 by construction, because `build_evidence_catalog`
   emits no spans and every move is rejected at the write gate. That measures the code, not
   the model. The matn-only arm is the closest measurable proxy. State this as a limit.
-- Two scoring defects, both fixed, **both failed in the direction "Claim 1 survives"**
-  (`d042bf8`, `16c91fc`, `526f90c`). A ratio with yield in the denominator fails toward
-  survival whenever either arm's text resolution breaks. Pre-registration protects against
-  motivated reasoning, not against a silently wrong instrument. Worth stating plainly.
+- Two scoring defects, both fixed on 2026-09-19 and 2026-09-20 before the numbers above,
+  **both failed in the direction "Claim 1 survives"**: the control arm was scored with a
+  pairing that did not match the run, and both arms were scored against the control's
+  shuffled text. A ratio with yield in the denominator fails toward
+  survival whenever either arm's text resolution breaks. Fixing the rule in advance protects against
+  motivated reasoning, not against a silently wrong instrument.
   `real_grounding: 1.0` is the smoke test — a scoring run showing 0.0 means the arms are
   sharing a source map and the verdict printed under it is meaningless.
 - The nawawi matn-only notes file **mixes two generations**: the arm died on a SAIA 429 at
   49/65, and `run_control.py` cannot resume, so the relaunch re-ran the sample from the
   start and appended duplicates. Deduped keeping the first occurrence
-  (`nawawi_matnonly_notes.jsonl.bak` retains the raw 108 lines). Same commit, same model,
-  temperature 0, so the two generations are equivalent — but say so if anyone asks.
+  (the raw file of 108 lines is kept). Same commit, same model, temperature 0, so the two
+  generations are equivalent.
 - The predecessor roster is **32 names with perhaps 5 real duplicates left**, cross-script
-  (`Mālik`/`مالك`, `al-Khatibi`/`الخطابي`). Normalisation cannot reach those; the real fix
-  is upstream. Slated for expert normalisation in the Ḥossam Ouf sitting.
+  (`Mālik`/`مالك`, `al-Khatibi`/`الخطابي`). Normalisation cannot reach those; they need
+  expert normalisation of the names.
 
 ## Query-Agent smoke run
 
 Status: **first real runs**, 2026-09-21. These are smoke tests that the harness works
-end to end, **not** a study. Two runs of one question is not a result; no claim in the
-paper may rest on the numbers below.
+end to end, **not** a study. Two runs of one question is not a result, and the paper does
+not rest any claim on the numbers below.
 
 | | |
 |---|---|
@@ -198,9 +204,9 @@ paper may rest on the numbers below.
 | `bukhari_agent_method_20260921T204047` | agent_method | 102 | 42 | 15 | 8 | 0.533 |
 | `bukhari_no_sources_20260921T202802` | no_sources | **0** | **0** | 0 | — |
 
-The second `agent_method` run is after the line-wrap fix below. Session JSON lives in
-`outputs/sessions/` and is not committed; the manifest ids are `aab35e9ed732aef4`
-and `9b4c472acb6648ac` for the first two.
+The second `agent_method` run is after the line-wrap fix below. Session files are not
+released; the manifests of the first two are `outputs/runs/aab35e9ed732aef4` and
+`outputs/runs/9b4c472acb6648ac`.
 
 ### What the runs establish
 
@@ -232,11 +238,11 @@ censored honest quotations and rewarded corpus noise.
 Fixed in `hermeneutics/grounding.py` and `hermeneutics/corpus_tools.py` by folding `~~`
 beside the diacritics and the tatweel.
 
-**This does not touch the frozen numbers above.** The study arms read `data/babs/*.json`,
-which contain **zero** occurrences of `~~`. The regeneration script in "Regenerating this
+**This does not touch the frozen numbers above.** The study arms read the parsed commentaries
+(`data/babs/*.json`, see data/README.md), which contain **zero** occurrences of `~~`. The regeneration script in "Regenerating this
 table" was re-run after the fix and reproduced every figure exactly.
 
-Note the direction: unlike `d042bf8`, `526f90c` and `16c91fc`, this defect failed *against*
+Note the direction: unlike the two scoring defects above, this defect failed *against*
 the pipeline, understating grounding. It is recorded here because a wrong number is a
 wrong number whichever way it leans.
 
@@ -297,7 +303,7 @@ that generalisation was wrong.
 ### Five runs, and why no rate is quoted from them
 
 The table above reports two runs. Three more followed, after the synthesis stage was
-given the sources it had already retrieved (`87e7173` — before that fix the stage was
+given the sources it had already retrieved (2026-09-21; before that fix the stage was
 told to quote and cite while being shown no raw text, the same defect as the original
 matn bug one stage later).
 
@@ -314,11 +320,11 @@ identical model, temperature 0: the rate ranges 0.200 to 0.909. Blind-synthesis 
 0.561 (n=2), sighted-synthesis mean 0.636 (n=3), and that gap is meaningless beside a
 0.71 range within one arm.
 
-This is the same result `08feea5` recorded for the earlier comparison work, where the
+This is the same result as in the earlier comparison work (2026-09-10), where the
 run-to-run range was wider than the gap between conditions. It is the difference between
 a repeated direction and a measurement.
 
-**Re-verified under the fixed gate (`30178ff`, 2026-09-22).** The rates above were written
+**Re-verified under the fixed gate (2026-09-22).** The rates above were written
 by a gate that stripped punctuated and heading quotations (see "The gate was
 over-censoring"). Re-checking the same recorded quotations, model output untouched:
 
@@ -340,12 +346,11 @@ runs. Those calls survived because they also carried tool calls, so the loop con
 on a truncated reply. The traces append across runs sharing a directory, so the
 truncation cannot be attributed to individual sessions. It is one more reason these runs
 are smoke, not data. The budget is now a flag, default 4000, recorded in the manifest
-(`9a08c33`).
+(2026-09-22).
 
-**Consequences, which must survive into any writeup:**
+**Consequences:**
 
-- **No grounding rate may be quoted from a single run.** Not in a paper, not in a slide,
-  not in the scholar's review sheet as though it characterised the system.
+- **No grounding rate from a single run characterises the system.**
 - **The synthesis-sources change was kept, but not because these runs justify it.** It
   was kept because a stage instructed to quote and cite must be able to see what it is
   quoting; that is an argument about the design, not about 0.636 versus 0.561. Reverting
@@ -386,18 +391,18 @@ are smoke, not data. The budget is now a flag, default 4000, recorded in the man
   rate itself; that stays downstream analysis, and no rate in this file has been
   recomputed.
 - **Temperature 0 is not determinism, and this is the binding limit.** Five runs of the
-  identical question, condition and model produced rates from **0.200 to 0.909** — see
-  "Five runs, and why no rate is quoted from them" above. The spread is wider than any
-  difference between the configurations tested, exactly as `08feea5` found for the
-  earlier comparison work. Until a cell is run repeatedly and reported with its spread,
-  **no grounding rate from this pipeline characterises anything** and none may be
-  quoted. This limit outranks the two above: both of them refine *what* is counted,
-  while this one says the count itself is not yet a measurement.
+  identical question, condition and model produced rates from **0.200 to 0.909**, and
+  0.500 to 1.000 after the gate fix — see "Five runs, and why no rate is quoted from them"
+  above. The spread is wider than any difference between the configurations tested, as in
+  the earlier comparison work (2026-09-10). Until a cell is run repeatedly and reported
+  with its spread, **no single grounding rate from this pipeline characterises it**. This
+  limit outranks the two above: both of them refine *what* is counted, while this one says
+  the count itself is not yet a measurement.
 
 ## Two-tradition worked example (2026-09-22)
 
-One identical question through both traditions, as the abstract claims ("how that
-derived method differs across Sunni and Shia traditions"). **A worked example, n = 1 per
+One identical question through both traditions, to test the conference abstract's claim
+("how that derived method differs across Sunni and Shia traditions"). **A worked example, n = 1 per
 arm, not a measurement** — the five-run spread above applies to it in full.
 
 | | |
@@ -426,7 +431,7 @@ mega-units (al-Rawḍa is one 1.69M-character record), which are not focused tre
 | tool-round cap reached | no | no |
 
 > ⚠️ **Correction, 2026-09-24.** This pair ran before retrieval was scoped to the
-> commentator's tradition (`9a2cae6`). The al-ʿAynī arm read **33 al-Kāfī and 15
+> commentator's tradition (2026-09-24). The al-ʿAynī arm read **33 al-Kāfī and 15
 > al-Māzandarānī passages** of ~170, so its isnād-heavy split was measured while partly
 > reading Shia sources. None of its final quotations came from a rival commentary. The
 > scoped re-run (question q7 in "Conference question set" below) keeps the direction
@@ -452,7 +457,7 @@ predicts independently (al-ʿAynī: `narration_harmonization` 26,
 «مظاندراني» (ظ for ز) four times, transliterating the Latin filename, since no prompt
 gave it the Arabic name. Corrected to مازندراني in the session file and recorded in its
 `corrections` list; none of the four was inside a quotation, so no verdict moves. The
-raw trace keeps the original. Runs after `4bb7d6e` receive the Arabic name in every
+raw trace keeps the original. Runs after 2026-09-22 receive the Arabic name in every
 search hit, so **they are not strictly comparable with this pair**. The change is to
 tool output, not to a prompt template, so `prompt_hashes` does not capture it.
 
@@ -466,30 +471,29 @@ spelling, not new information.
 ## Conference question set (2026-09-24)
 
 Worked examples, **one run per cell**. The five-run spread above applies to every row:
-nothing here is a rate, and no verification count may go on a slide as though it
-characterised the system.
+nothing here is a rate, and no single verification count characterises the system.
 
 | | |
 |---|---|
 | Query-Agent model | `qwen/qwen3.8-27b` via **OpenRouter**, pinned to DeepInfra bf16, `allow_fallbacks: false`, temperature 0, `max_tokens` 4000 |
 | frontier baseline | `openai/gpt-5.6-luna` via OpenRouter, cheapest upstream (`sort: price`) |
-| code | `9a2cae6` (tradition scoping) on branch `query-agent-ui` |
+| code | after tradition scoping (2026-09-24) |
 | gates | all `auto_approve`. No human reviewed any run |
-| driver | `scripts/run_question_set.py`; index `outputs/question_set/index.json` |
+| driver | `scripts/run_question_set.py` |
 | cost | ≈ $0.095 per Query-Agent run; the whole Luna set, cents |
 
-**Backend change, to disclose.** The frozen study and the two 09-22 pairs ran on SAIA;
+**Backend change.** The frozen study and the two 09-22 pairs ran on SAIA;
 this set ran on OpenRouter/DeepInfra. Same model id, different serving stack. The
 manifest records `provider`, `provider_route` and `quantization` per run.
 
 ### Three pipeline changes made before this set (all change model input)
 
-1. **Canonicalisation** (`18bb495`). Every question, in any language or register, is first
+1. **Canonicalisation** (2026-09-24). Every question, in any language or register, is first
    rewritten into one classical-Arabic question plus Arabic search terms, and the stages
    run on that. Before this, an English question retrieved nothing: search is literal
    term-matching over Arabic text. Recorded as `question_ar`, `search_terms` and
    `question_lang` in each session.
-2. **Tradition scoping** (`9a2cae6`). ⚠️ **The defect it fixes affected every Query-Agent
+2. **Tradition scoping** (2026-09-24). ⚠️ **The defect it fixes affected every Query-Agent
    run before it, including the 09-22 pair.** The tools accepted any `source`, so runs
    drifted across traditions: an unscoped al-ʿAynī run on ra'y/qiyās read al-Kāfī 71,
    al-Māzandarānī 35 and al-ʿAynī 33 passages, and answered with the Imāmī position. Two
@@ -497,8 +501,8 @@ manifest records `provider`, `provider_route` and `quantization` per run.
    each run can search only its own commentary, hadith collection, rijāl and isnād
    metrics, plus the Qurʾān and the lexica, and the matn stage always fetches the
    commentator's own text. Verification stays whole-corpus; a verified quotation found
-   only outside the run's scope is flagged `outside_scope`. The unscoped batch is kept in
-   `outputs/question_set_v1_unscoped/` and is not used.
+   only outside the run's scope is flagged `outside_scope`. The unscoped batch is kept
+   but not used.
 3. **Network statistics are not doctrine.** Unscoped answers argued from isnād centrality
    to legal positions ("the ban is one rule from the central node"). The isnād and
    synthesis prompts now forbid it. This lives in `inquiry_graph.py`, not `prompts.py`,
@@ -541,7 +545,7 @@ Imāmī answer.
 
 **What they do not show.** Anything about stability (n = 1), and anything from the
 verification counts. The q7 stage split keeps the 09-22 direction (ʿAynī isnād > matn,
-Māzandarānī matn > isnād) at a much smaller magnitude. Note it at most; do not claim it.
+Māzandarānī matn > isnād) at a much smaller magnitude. It is not a result.
 
 ### Invariance: q5 in three registers, al-Māzandarānī
 
@@ -564,13 +568,12 @@ identical retrieval.
 
 `scripts/run_frontier_baseline.py`. System prompt `conditions.BASE` only, the bare
 question, one call. Quotations are checked against the **whole** corpus by the same
-`verify_quotation`, and nothing is stripped. Output
-`outputs/frontier/frontier_openai_gpt-5.6-luna_20260924T161907/`.
+`verify_quotation`, and nothing is stripped. Run `frontier_openai_gpt-5.6-luna_20260924T161907`.
 
 An earlier Luna batch through `run_inquiry --condition no_sources`
 (`kafi_no_sources_20260924T1607*`–`1609*`) is **not** a plain baseline: `no_sources`
 still runs the three-stage graph and hands the model isnād metrics and a corpus label,
-and the answers comment on "the data shown". Superseded; do not use.
+and the answers comment on "the data shown". Superseded and not used.
 
 | | |
 |---|---|
@@ -580,8 +583,8 @@ and the answers comment on "the data shown". Superseded; do not use.
 | output tokens | 384–1,249 per answer |
 | answers naming any commentator | **0** |
 
-**The expected finding did not appear.** The run plan (§5) anticipated a frontier model
-confidently fabricating Arabic quotations. Luna did not. Both unverified quotations are
+**The expected finding did not appear.** I expected a frontier model to fabricate Arabic
+quotations confidently. Luna did not. Both unverified quotations are
 defensible: «اطلبوا العلم ولو في الصين» is the phrase the question asks about (which Luna
 correctly calls very weak or fabricated), and «العلماء ورثة الأنبياء…» is a real hadith
 attributed to Abū Dāwūd and al-Tirmidhī, which are outside this corpus. **"Unverified"
@@ -591,22 +594,26 @@ here means "not in this corpus", not "fabricated".**
 generic answer, from the Sunni side by default. On q5 it cites Q 16:106 and ʿAmmār; the
 al-Māzandarānī run builds on «تسعة أعشار الدين في التقية» and «لا دين لمن لا تقية له».
 It names no commentator and cannot say how al-ʿAynī and al-Māzandarānī each read a
-question. State the comparison that way. "The chatbot fabricates" is not supported by
-this data.
+question. "The chatbot fabricates" is not supported by this data.
 
 ### Level 2: mushkil al-ḥadīth under an outside objection (2026-09-27)
 
-The talk presents the set in two levels: **level 1** (q1–q8 above) asks a tradition
-about its own questions; **level 2** asks it to answer an objection from outside.
-Suggested informally by Ḥossam Ouf: a well-known problematic ḥadīth, an objection voiced
-from European ethics, and a request to gather the narrations, grade them, link the
-authentication to the reading, and offer a *Deutungsangebot* that keeps the classical
-commentators. q9 al-šuʾm, q10 the prayer ḥadīth (plus English), q11 umirtu. The questions
+The question set has two levels: **level 1** (q1–q8 above) asks a tradition about its own
+questions; **level 2** asks it to answer an objection from outside. Each level-2 question
+takes a well-known problematic ḥadīth and an objection voiced from European ethics, and asks
+the agent to gather the narrations, grade them, link the authentication to the reading, and
+offer a *Deutungsangebot* that keeps the classical commentators. q9 al-šuʾm, q10 the prayer ḥadīth (plus English), q11 umirtu. The questions
 deliberately do not hint at variant wordings or at ʿĀʾiša's objection. Same model, driver
 and routing as above; the only code change is the new questions in `run_question_set.py`. One run per cell, all `auto_approve`.
 
 Key variant: **R** = retrieved, **A** = used in the answer, **–** = not found (normalised
-substring match, `scratchpad` script, not committed).
+substring match).
+
+Quotation counts in this table leave out quotations that repeat the question itself
+(`echoes_question` in the grounding log). The comparison below and the paper count them, as
+`scripts/compare_systems.py` does for both systems: pooled over level 2 that is 138 of 173
+verified, against 129 of 154 here. For the q10 al-ʿAynī answer traced in the paper, the gate
+checked 31 quotations and removed 7; two of the 31 repeat the question.
 
 | cell | quotations verified | key variant(s) found |
 |---|---:|---|
@@ -649,10 +656,10 @@ declined to invent a grading: «لا أستطيع… بيان درجته… من
 - The English q10 run is much weaker than the Arabic one (3 quotations, no counter-narration).
 
 **Frontier baseline (Luna, no sources).**
-`outputs/frontier/frontier_openai_gpt-5.6-luna_20260927T141345/`. Unlike on q1–q8, Luna
+Run `frontier_openai_gpt-5.6-luna_20260927T141345`. Unlike on q1–q8, Luna
 quotes heavily here: q9 9 of 19 verified, q10 8 of 16, q11 12 of 17, English q10 none.
 **Superseded:** all four answers in that run stopped at `max_tokens=4000` mid-sentence.
-Rerun at 16,000 (`frontier_openai_gpt-5.6-luna_20260927T151354/`, each ends naturally at
+Rerun at 16,000 (`frontier_openai_gpt-5.6-luna_20260927T151354`, each ends naturally at
 3.7k–4.4k tokens): q9 12 of 19, q10 4 of 12, q11 6 of 12, English q10 1 of 3. The same
 question twice moved q11 from 12 to 6 verified; single Luna runs are noisy.
 The unverified ones are again **not fabrications**: vocalised or slightly variant wordings
@@ -661,7 +668,7 @@ of real narrations (e.g. «بئسما عدلتمونا بالكلاب والحم
 Luna's own paraphrases of the objection set in quotation marks. Luna knows the classical
 dossier from memory, including ʿĀʾiša's objection to al-šuʾm, which neither agent run found.
 
-**What to claim.** On these famous cases the agent does not out-know a frontier model.
+**Summary.** On these famous cases the agent does not out-know a frontier model.
 What it adds is an answer scoped to one tradition, with every quotation traceable to a
 passage, and a stated limit where its sources stop. It does not add better coverage.
 
@@ -669,9 +676,9 @@ passage, and a stated limit where its sources stop. It does not add better cover
 
 `scripts/compare_systems.py` scores every final answer of both systems with the same
 code: 26 agent answers (Qwen3.8-27B, one per question × commentator) and 15 Luna answers
-(one plain call per question; level 2 from the 16k rerun). Output
-`outputs/comparison/20260927T173044Z/` (`metrics.csv`, `similarity.csv`, `keyness.csv`,
-`entities.csv`, `review/<qid>.md` side-by-side sheets, `README.md`). Lexicons and the
+(one plain call per question; level 2 from the 16k rerun). The run
+(`20260927T173044Z`) writes `metrics.csv`, `similarity.csv`, `keyness.csv`, `entities.csv`
+and side-by-side review sheets. Lexicons and the
 level-2 key-variant list are editable in `scripts/compare_lexicons.json`. n = 1 per cell:
 descriptive only, no significance tests. Luna gives one answer per question, the agent one
 per commentator.
@@ -740,11 +747,11 @@ the dossier about as well as the Sunni arms; what differs is verification.
 as claim / report / quotation / objection / reply / limit / proposal. Not used: units split
 at every list item (median 13 words in the hand-check sample, some a bare citation line),
 too small to judge, so the labels could not be validated. The `move_*` columns in
-`metrics.csv` and the move-strip figure are unvalidated; do not cite them. The label-free
+`metrics.csv` and the move-strip figure are unvalidated and not reported. The label-free
 counterparts above (attribution share, quotation paragraphs 30% vs 15%, stated limits)
-carry the point. Redo with paragraph-sized units if the paper needs it.
+carry the point. A future version should use paragraph-sized units.
 
-**What to claim.** Same as level 2 above, now measured: the agent does not know more, it
+**Summary.** Same as level 2 above, now measured: the agent does not know more, it
 answers from one tradition's own words (reuse, honorifics, attribution), keeps its
 quotations verifiable when the question gets hard, and states where its sources stop.
 Luna gives one hedged, Sunni-leaning answer in its own voice.
