@@ -7,7 +7,8 @@ and the known limits. Dates give the order in which fixes and runs happened.
 
 Every number below is recomputed from the study notes files on the **true sample
 denominators**. The notes, session files and comparison outputs contain commentary text and
-are not released; the run manifests and scores are in `outputs/`. The JSON in
+are not released; the run manifests, scores and the move and human-check labels (without
+text) are in `outputs/`, and "Regenerating this table" shows how to recompute the numbers. The JSON in
 `outputs/evaluation/` reports some yields on short denominators — see "Known defect in the
 stored JSON".
 
