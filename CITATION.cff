@@ -4,8 +4,10 @@ title: "hadith-commentary-agents: Code and Run Manifests for 'Reading over the C
 authors:
   - family-names: Ragab
     given-names: Muhammed
-version: 1.0.0
-date-released: 2026-11-28
+    affiliation: "Leibniz Institute for Educational Media | Georg Eckert Institute"
+version: 1.0.2
+date-released: 2026-11-29
+doi: 10.5281/zenodo.24613143
 repository-code: https://github.com/Muhammed-Ragab/hadith-commentary-agents
 license: MIT
-message: Cite this software and the release DOI when available.
+message: "If you use this software, please cite it using the metadata below, and cite the accompanying paper."
