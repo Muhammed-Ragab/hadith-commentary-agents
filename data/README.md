@@ -6,7 +6,14 @@ The commentary parser `scripts/run_parse.py` expects these OpenITI texts in the 
 
 The OpenITI v2025.1.9 [manifest](openiti/corpus_manifest.json) records exact URIs, URLs, hashes, input paths and output names for Ṣaḥīḥ Muslim, Lisān al-ʿArab, al-Nihāya, and Sunni and Imami rijāl works. Place raw files under `data/openiti/raw/`, `data/lexica/raw/`, and `data/rijal/raw/` as specified; parsed files include `data/openiti/muslim_raw.json`, `data/openiti/muslim_clusters.json`, `data/lexica/{lisan,nihaya}_entries.json`, and `data/rijal/{sunni,imami}_rijal.json`. See `scripts/parse_openiti.py` and `scripts/parse_muslim.py` for parsing functions.
 
-The project also expects Bukhari and al-Kāfī collection derivatives `data/bukhari_raw.json`, `data/kafi_raw.json`, and samples `data/{bukhari,kafi,muslim}_sample.json`. These source collections and text-bearing samples are excluded. The exact collection editions and acquisition procedure for Bukhari and al-Kāfī are not recorded in the supplied manifests; ask the author before attempting an exact reconstruction. `scripts/build_isnad_sample.py` describes the sample format and seed.
+The Query-Agent also reads `data/bukhari_raw.json` (7,024 ḥadīth) and `data/kafi_raw.json` (14,617 ḥadīth). Both are built from OpenITI texts:
+
+| file | OpenITI text | edition | SHA-256 of the text file | parser |
+|---|---|---|---|---|
+| `data/bukhari_raw.json` | `0256MuhammadBukhari.Sahih`, version `JK000110` | ed. Muṣṭafā Dīb al-Bughā, 3rd ed., Beirut: Dār Ibn Kathīr, 1987 | `4466fb3b1228584c69df8b50a56b74a3d6beacd6a410af47c59e9637140db2a8` | `scripts/parse_bukhari.py` |
+| `data/kafi_raw.json` | al-Kulaynī, *al-Kāfī*, version `Shia001122Vols` | Tehran: Dār al-Kutub al-Islāmiyya, 1968 | `3328f37f705e9688c417bfb7ba1da1969e00d94d06d51608bece8cdf9d71d7f6` | `scripts/parse_kafi.py` |
+
+Run, for example, `python scripts/parse_bukhari.py path/to/text --out data/bukhari_raw.json`. From these text files the two parsers reproduce the JSON used in the runs byte for byte (SHA-256 `32380a2528d1cf5bb5634595d5a290de3840fd4bd18f4f39f9a26901234f66de` for `bukhari_raw.json`, `ba0dc95cbfa6f9c9e67781f32689e8319799599bf99ac156df8aa4f3475c8051` for `kafi_raw.json`). The samples `data/{bukhari,kafi,muslim}_sample.json` are drawn from these files by `scripts/build_isnad_sample.py`, which describes the format and seed. The collections and the text-bearing samples are excluded.
 
 The [Qur'an manifest](quran/corpus_manifest.json) records Tanzil v1.1 and Quranic Arabic Corpus morphology v0.4 URLs, hashes and terms. Obtain the simple-clean and Uthmani Tanzil exports and morphology file and put them under `data/quran/raw/` using the names in the manifest. The derived `data/quran/quran_roots.json` contains verse text and is excluded. Follow the manifest's conversion description to reconstruct it.
 

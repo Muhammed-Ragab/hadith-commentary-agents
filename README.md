@@ -50,7 +50,7 @@ slurm/study_matched.sbatch runs the naive, segmentation and study phases. run_co
 
 The matched sample specifications are Nawawi 14:5:20260914, Cayni 12:5:20260914 and Mazandarani 5:12:20260914; scripts/check_corpus.py implements the selection. Control shuffling defaults to seed 20260821 in hermeneutics/control.py and scripts/run_control.py. scripts/build_isnad_sample.py uses seed 42; scripts/export_network_metrics.py uses 20260821.
 
-hermeneutics/prompts.py defines the prompts and their hashes; hermeneutics/manifest.py builds the manifests, saved in outputs/runs/*/manifest.json. Every manifest records the git commit, prompt and corpus hashes, model and temperature. The control and matn-only manifests add the seed, sample specification and pairing; the study manifests do not record the sample specification, which is given above and in RESULTS.md. Query-Agent manifests (hermeneutics/inquiry_session.py) add the serving provider, route and quantisation. Model paths on the cluster were replaced by Hugging Face model IDs for this release.
+hermeneutics/prompts.py defines the prompts and their hashes; hermeneutics/manifest.py builds the manifests, saved in outputs/runs/*/manifest.json. Every manifest records the git commit, prompt and corpus hashes, model and temperature. The control and matn-only manifests add the seed, sample specification and pairing; the study manifests do not record the sample specification, which is given above and in RESULTS.md. Query-Agent manifests (hermeneutics/inquiry_session.py) add the serving provider, route and quantisation. For this release, model paths on the cluster were replaced by model names (Hugging Face ID where one is public).
 
 ## Licences and data
 
