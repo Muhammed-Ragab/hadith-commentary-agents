@@ -1,7 +1,7 @@
 """Local web UI over the Query-Agent. Spec:
 docs/superpowers/specs/2026-09-22-query-agent-ui-design.md
 
-Usage (from poc/):
+Usage (from the repository root):
   python scripts/serve_ui.py              # http://127.0.0.1:8765, models from SAIA
   python scripts/serve_ui.py --port 9000
   python scripts/serve_ui.py --fake       # canned answers, no SAIA; use no_sources;
@@ -9,7 +9,7 @@ Usage (from poc/):
                                            # outputs/ui_fake/, not beside real ones
 
 Binds 127.0.0.1 only. The SAIA key is read from the User-scope SAIA_API_KEY and never
-sent to the page. poc/.env is deliberately NOT loaded: it points at HUMAIN (403).
+sent to the page. .env is deliberately NOT loaded: it points at HUMAIN (403).
 """
 import argparse
 import re

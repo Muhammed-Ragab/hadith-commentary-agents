@@ -60,6 +60,11 @@ def projected_hours(s_per_call: float, sequential_calls: int) -> float:
 
 
 def main() -> int:
+    for _s in (sys.stdout, sys.stderr):
+        try:
+            _s.reconfigure(encoding="utf-8")
+        except (AttributeError, ValueError):
+            pass
     p = argparse.ArgumentParser(description="Score the model bake-off.")
     p.add_argument("commentator", choices=COMMENTATORS)
     p.add_argument("--bakeoff-dir", default="outputs/bakeoff")

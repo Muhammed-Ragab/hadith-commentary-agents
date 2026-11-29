@@ -204,6 +204,11 @@ def pairing_from_manifest(path: Path) -> dict[int, int]:
 
 
 def main() -> int:
+    for _s in (sys.stdout, sys.stderr):
+        try:
+            _s.reconfigure(encoding="utf-8")
+        except (AttributeError, ValueError):
+            pass
     p = argparse.ArgumentParser(description="Score the shuffled-pair control.")
     p.add_argument("commentator", choices=COMMENTATORS)
     p.add_argument("--seed", type=int, default=20260821)

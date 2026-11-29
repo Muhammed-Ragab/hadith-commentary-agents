@@ -85,6 +85,11 @@ def merge_shards(directory: Path, commentator: str) -> Path:
 
 
 def main() -> int:
+    for _s in (sys.stdout, sys.stderr):
+        try:
+            _s.reconfigure(encoding="utf-8")
+        except (AttributeError, ValueError):
+            pass
     load_dotenv()
     args = build_parser().parse_args()
     name = args.commentator
