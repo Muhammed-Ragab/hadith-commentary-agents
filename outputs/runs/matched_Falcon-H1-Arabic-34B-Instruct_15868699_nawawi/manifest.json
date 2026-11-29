@@ -7,7 +7,7 @@
   "date": "2026-09-13",
   "git_sha": "bfb46a955dba94f3de49aee7190f0d353f5d45f9",
   "metrics_hashes": {},
-  "model_id": "/mnt/vast-kisski/projects/kisski-futurmig/hf_home/hub/Falcon-H1-Arabic-34B-Instruct",
+  "model_id": "Falcon-H1-Arabic-34B-Instruct",
   "parser_version": "2",
   "prompt_hashes": {
     "consolidate_global": "9ba49b8393c63479",

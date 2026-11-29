@@ -7,7 +7,7 @@
   "date": "2026-09-03",
   "git_sha": "fa33cf197f1e2d9f804724c330ca945f43352c6d",
   "metrics_hashes": {},
-  "model_id": "/mnt/vast-kisski/projects/kisski-futurmig/hf_home/hub/ALLaM-7B-Instruct-preview",
+  "model_id": "humain-ai/ALLaM-7B-Instruct-preview",
   "parser_version": "2",
   "prompt_hashes": {
     "consolidate_global": "9ba49b8393c63479",
