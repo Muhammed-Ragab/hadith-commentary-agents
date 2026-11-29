@@ -6,9 +6,9 @@ build-backend = "setuptools.build_meta"
 packages = ["hermeneutics"]
 
 [project]
-name = "hermeneutics-poc"
-version = "0.2.0"
-description = "Agentic hadith commentary hermeneutics PoC"
+name = "hadith-commentary-agents"
+version = "1.0.2"
+description = "Study-Agent and Query-Agent pipeline for reading classical hadith commentaries (code for the DH2027 paper 'Reading over the Commentator's Shoulder')"
 requires-python = ">=3.11"
 dependencies = [
     "langgraph>=0.2.40",
@@ -21,6 +21,8 @@ dependencies = [
     "networkx>=3.0",
     "python-louvain>=0.16",
     "pandas>=2.0.0",
+    "camel-tools>=1.5.5",
+    "httpx>=0.27",
 ]
 
 [project.optional-dependencies]
@@ -32,8 +34,8 @@ notebooks = [
     "seaborn>=0.12.0",
     "scikit-learn>=1.3.0",
     "sentence-transformers>=2.2.0",
-    "camel-tools>=1.5.5",
 ]
+ui = ["fastapi>=0.110", "uvicorn>=0.29"]
 dev = ["pytest>=8.0", "ruff>=0.6"]
 
 [tool.pytest.ini_options]
